@@ -280,7 +280,7 @@ header {
       <button class="lchip active" data-layer="solar"><div class="d" style="background:var(--solar)"></div><div class="sp"></div>Solar<span class="cnt" id="cnt-solar">—</span></button>
     </div>
     <div class="header-right">
-      <a class="grafana-btn" href="https://grafana.9lx.io" target="_blank">&#128200; Grafana</a>
+      <a class="grafana-btn" href="https://grafana.9lx.app" target="_blank">&#128200; Grafana</a>
       <div class="clock"><span class="t" id="clock">—</span><span id="dateline">—</span></div>
     </div>
   </div>
@@ -387,7 +387,7 @@ header {
 
 <script>
 // ── CONFIG ───────────────────────────────────────────────
-const IS_PROD = window.location.hostname.includes('9lx.io');
+const IS_PROD = window.location.hostname.includes('9lx.app');
 const SHIPS_WS = IS_PROD
   ? `wss://${window.location.host}/ws/ships`
   : 'ws://localhost:3000/ws/ships';
