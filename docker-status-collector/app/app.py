@@ -15,6 +15,16 @@ CACHE_TTL = int(os.environ.get("CACHE_TTL_SECONDS", "10"))
 _cache = {"expires_at": 0.0, "payload": None}
 _metrics_cache = {"expires_at": 0.0, "containers": None}
 
+def image_name(container):
+    """Image tag of a container; falls back to the configured image if the image was removed
+    (e.g. a container still running on an image replaced by a rebuild)."""
+    try:
+        image = container.image
+        return image.tags[0] if image.tags else image.short_id
+    except docker.errors.ImageNotFound:
+        return container.attrs.get("Config", {}).get("Image") or container.attrs.get("Image", "")[:19]
+
+
 def iso_now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -38,7 +48,7 @@ def collect_containers():
             "service": normalize_service(container),
             "state": state.get("Status", container.status),
             "health": normalize_health(container),
-            "image": container.image.tags[0] if container.image.tags else container.image.short_id,
+            "image": image_name(container),
             "started_at": state.get("StartedAt", ""),
         })
     containers.sort(key=lambda item: item["name"])
@@ -53,7 +63,7 @@ def collect_container_metrics():
             "service": normalize_service(container),
             "state": state.get("Status", container.status),
             "health": normalize_health(container),
-            "image": container.image.tags[0] if container.image.tags else container.image.short_id,
+            "image": image_name(container),
         })
     containers.sort(key=lambda entry: entry["name"])
     return containers
